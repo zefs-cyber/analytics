@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дашборды задач по департаментам</title>
+<style>
+body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:#eef1f7;color:#1f2a44}
+header{background:linear-gradient(120deg,#1f4e79,#2e6fdf);color:#fff;padding:20px 26px}
+header h1{margin:0;font-size:20px} header .s{opacity:.85;font-size:12.5px;margin-top:4px}
+.wrap{max-width:1000px;margin:22px auto;padding:0 18px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e6eaf2;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(20,40,80,.06)}
+th,td{padding:11px 14px;text-align:left;font-size:13.5px;border-bottom:1px solid #eef1f7}
+th{background:#1f4e79;color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+tr:last-child td{border-bottom:none} tr:nth-child(even) td{background:#f7f9fd}
+.idx{color:#9aa6c0;font-weight:700;width:36px} .nm{font-weight:600}
+a{color:#2e6fdf;text-decoration:none;font-weight:600} a:hover{text-decoration:underline}
+.allrow{margin-top:14px;padding:12px 16px;background:#fff;border:1px dashed #cdd9ee;border-radius:10px}
+.note{font-size:12px;color:#6b7794;margin-top:14px;line-height:1.5}
+</style></head><body>
+<header><h1>Дашборды задач по департаментам</h1>
+<div class="s">Выберите департамент — откроется его представление</div></header>
+<div class="wrap"><table>
+<tr><th>№</th><th>Департамент</th><th>Только свой департамент</th><th>С переключателем</th></tr>
+      <tr><td class="idx">4</td><td class="nm">Департамент Информационных Технологий</td><td><a href="dashboard.html?view=4&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=4">с переключателем ↗</a></td></tr>
+      <tr><td class="idx">10</td><td class="nm">Финансово Экономический Департамент</td><td><a href="dashboard.html?view=10&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=10">с переключателем ↗</a></td></tr>
+      <tr><td class="idx">6</td><td class="nm">Департамент по Закупкам и Логистике</td><td><a href="dashboard.html?view=6&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=6">с переключателем ↗</a></td></tr>
+      <tr><td class="idx">8</td><td class="nm">Департамент Человеческих Ресурсов</td><td><a href="dashboard.html?view=8&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=8">с переключателем ↗</a></td></tr>
+      <tr><td class="idx">3</td><td class="nm">Бухгалтерский и Юридический  Департамент</td><td><a href="dashboard.html?view=3&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=3">с переключателем ↗</a></td></tr>
+      <tr><td class="idx">0</td><td class="nm">Административно Хозяйственный Департамент</td><td><a href="dashboard.html?view=0&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=0">с переключателем ↗</a></td></tr>
+      <tr><td class="idx">5</td><td class="nm">Департамент Маркетинга и Развития</td><td><a href="dashboard.html?view=5&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=5">с переключателем ↗</a></td></tr>
+      <tr><td class="idx">7</td><td class="nm">Департамент Фармацевтической Промоции</td><td><a href="dashboard.html?view=7&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=7">с переключателем ↗</a></td></tr>
+      <tr><td class="idx">9</td><td class="nm">Дусти Фарма</td><td><a href="dashboard.html?view=9&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=9">с переключателем ↗</a></td></tr>
+      <tr><td class="idx">1</td><td class="nm">Без департамента</td><td><a href="dashboard.html?view=1&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=1">с переключателем ↗</a></td></tr>
+      <tr><td class="idx">2</td><td class="nm">Другое / не указано</td><td><a href="dashboard.html?view=2&amp;lock=1">для руководителя ↗</a></td><td><a href="dashboard.html?view=2">с переключателем ↗</a></td></tr>
+</table>
+<div class="allrow"><a href="dashboard.html">► Полный дашборд (вся компания, все фильтры)</a></div>
+<div class="note">«Для руководителя» — параметр <b>lock=1</b>, переключатель департамента скрыт. Внимание: данные встроены в файл и видны всем, у кого есть ссылка.</div>
+</div></body></html>
