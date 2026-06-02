@@ -30,17 +30,10 @@ git push -u origin main
 
 | Департамент | Ссылка (для руководителя, lock=1) |
 |---|---|
-| Информационных Технологий | https://zefs-cyber.github.io/analytics/dashboard.html?view=4&lock=1 |
-| Финансово-Экономический | https://zefs-cyber.github.io/analytics/dashboard.html?view=10&lock=1 |
-| По Закупкам и Логистике | https://zefs-cyber.github.io/analytics/dashboard.html?view=6&lock=1 |
-| Человеческих Ресурсов | https://zefs-cyber.github.io/analytics/dashboard.html?view=8&lock=1 |
-| Бухгалтерский и Юридический | https://zefs-cyber.github.io/analytics/dashboard.html?view=3&lock=1 |
-| Административно-Хозяйственный | https://zefs-cyber.github.io/analytics/dashboard.html?view=0&lock=1 |
-| Маркетинга и Развития | https://zefs-cyber.github.io/analytics/dashboard.html?view=5&lock=1 |
-| Фармацевтической Промоции | https://zefs-cyber.github.io/analytics/dashboard.html?view=7&lock=1 |
-| Дусти Фарма | https://zefs-cyber.github.io/analytics/dashboard.html?view=9&lock=1 |
-
-Департамент задаётся только ссылкой (`?view=N`); в интерфейсе переключатель скрыт.
-
-## ВНИМАНИЕ: безопасность
-GitHub Pages — **публичный** хостинг. Данные встроены в файл, поэтому любой, у кого есть ссылка, увидит все задачи. `lock=1` только скрывает переключатель в интерфейсе и НЕ защищает данные. Если данные внутренние — используйте внутренний сервер (Nginx/IIS) с авторизацией.
+| Департамент Информационных Технологий | https://zefs-cyber.github.io/analytics/dashboard.html?view=4&lock=1 |
+| Финансово Экономический Департамент | https://zefs-cyber.github.io/analytics/dashboard.html?view=10&lock=1 |
+| Департамент по Закупкам и Логистике | https://zefs-cyber.github.io/analytics/dashboard.html?view=6&lock=1 |
+| Департамент Человеческих Ресурсов | https://zefs-cyber.github.io/analytics/dashboard.html?view=8&lock=1 |
+| Бухгалтерский и Юридический  Департамент | https://zefs-cyber.github.io/analytics/dashboard.html?view=3&lock=1 |
+| Административно Хозяйственный Департамент | https://zefs-cyber.github.io/analytics/dashboard.html?view=0&lock=1 |
+| Департамент Фармацевтической Промоции | https://zefs-cyber.github.io/analytics/dashboard.html?view=7&lock=1 |

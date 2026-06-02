@@ -37,11 +37,11 @@ body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg
 .ms .mspanel{display:none;position:absolute;z-index:30;top:100%;left:0;right:0;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);max-height:240px;overflow:auto;padding:6px}
 .ms.open .mspanel{display:block}
 .ms .mspanel input.search{width:100%;margin-bottom:6px;padding:6px 8px;border:1px solid var(--line);border-radius:7px}
-.ms .opt{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:7px;cursor:pointer;font-size:12.5px}
+.ms .opt{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:6px 9px;border-radius:7px;cursor:pointer;font-size:12.5px}
 .ms .opt:hover{background:#f1f5fd}
-.ms .opt input{flex:0 0 auto;margin:0;accent-color:var(--accent)}
-.ms .opt .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ms .opt .cnt{flex:0 0 auto;color:#9aa6c0;font-size:11px;font-variant-numeric:tabular-nums}
+.ms .opt input{margin:0;accent-color:var(--accent)}
+.ms .opt .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.ms .opt .cnt{color:#9aa6c0;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
 #viewSel{font-weight:600;border-color:#cdd9ee}
 .reset{width:100%;background:#fff;border:1px solid var(--line);color:var(--red);border-radius:9px;padding:9px;cursor:pointer;font-weight:700;font-size:12.5px;margin-top:4px}
 .reset:hover{background:#fff4f3}
@@ -87,7 +87,7 @@ body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg
 </style>
 </head>
 <body>
-<div class="app" id="app">
+<div class="app collapsed" id="app">
   <aside class="sidebar" id="sidebar">
     <div class="shead"><h2>⚙ Фильтры</h2><div class="ss">Все графики обновляются мгновенно</div></div>
     <div class="sbody">
@@ -214,7 +214,6 @@ body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg
           <div class="legend"><span>меньше</span><div class="legbar"></div><span>больше</span></div>
         </div>
       </div>
-      <div class="note" id="dqnote"></div>
     </div>
   </div>
 </div>
@@ -246,12 +245,37 @@ const minDay=0;
 let state={from:minDay,to:maxDay,gran:'week',mode:'both',person:null,viewDep:-1,
   edeps:new Set(),subs:new Set(),stas:new Set(),fin:'all',timeType:'line',cycUnit:'h',binSize:4,binCount:12,trend:true};
 
-function countBy(arrName){const c={};const dict=DATA[arrName];const col={deps:4,edeps:6,subs:7,stas:8}[arrName];
-  for(const r of R){const v=dict[r[col]];c[v]=(c[v]||0)+1;}return c;}
-function makeMS(elId,arrName,stateKey){
-  const el=document.getElementById(elId);const opts=DATA[arrName].slice();
-  const counts=countBy(arrName);
-  opts.sort((a,b)=>(counts[b]||0)-(counts[a]||0));
+// valid employee names (exclude junk/roles/dates/departments)
+const JUNK=new Set([...DATA.deps,...DATA.edeps,...DATA.stas]);
+function isName(s){if(!s)return false;if(JUNK.has(s))return false;if(/[<>\d]/.test(s))return false;if(s.indexOf(',')>=0)return false;const t=s.trim().split(/\s+/);if(t.length<2||t.length>4)return false;return t.every(w=>/^[А-ЯЁ][А-Яа-яЁё.\-]+$/.test(w)&&!/^[А-ЯЁ.\-]+$/.test(w));}
+const validIdx=new Set();DATA.people.forEach((p,i)=>{if(isName(p))validIdx.add(i);});
+
+// allowed departments (only these may be opened via link)
+const ALLOWED_NAMES=['Информационных Технологий','Финансово Экономический','Закупкам и Логистике','Человеческих Ресурсов','Бухгалтерский','Административно','Фармацевтической'];
+const ALLOWED=new Set();ALLOWED_NAMES.forEach(n=>{const i=DATA.deps.findIndex(d=>d.indexOf(n)>=0);if(i>=0)ALLOWED.add(i);});
+
+// --- department is set ONLY via link: ?dept=<name|index> ---
+const _params=new URLSearchParams(location.search);
+function resolveDep(q){if(q==null)return -1;q=(''+q).trim();if(q==='')return -1;
+  if(/^-?\d+$/.test(q)){const i=+q;return (i>=0&&i<DATA.deps.length)?i:-1;}
+  let i=DATA.deps.findIndex(d=>d.toLowerCase()===q.toLowerCase());
+  if(i<0)i=DATA.deps.findIndex(d=>d.toLowerCase().indexOf(q.toLowerCase())>=0);
+  return i;}
+state.viewDep=resolveDep(_params.get('dept')||_params.get('dep')||_params.get('view'));
+if(state.viewDep>=0&&!ALLOWED.has(state.viewDep))state.viewDep=-1;
+
+// rows within the current department scope (creator OR executor = this dept)
+function inScope(r){if(state.viewDep<0)return true;const vd=DATA.deps[state.viewDep];return DATA.deps[r[4]]===vd||DATA.edeps[r[6]].indexOf(vd)>=0;}
+const SCOPE=R.filter(inScope);
+// employees of THIS department only
+const scopePeople=new Set();
+for(const r of SCOPE){if(r[5]>=0&&validIdx.has(r[5]))scopePeople.add(r[5]);for(const e of r[12])if(validIdx.has(e))scopePeople.add(e);}
+
+function countBy(col,rows){const c={};const dict={4:DATA.deps,6:DATA.edeps,7:DATA.subs,8:DATA.stas}[col];for(const r of rows){const v=dict[r[col]];c[v]=(c[v]||0)+1;}return c;}
+function makeMS(elId,col,stateKey){
+  const el=document.getElementById(elId);
+  const counts=countBy(col,SCOPE);
+  const opts=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
   el.innerHTML='<div class="msbtn"><span class="mslab">Все</span><span>▾</span></div><div class="mspanel"><input class="search" placeholder="поиск..."><div class="opts"></div></div>';
   const optsBox=el.querySelector('.opts');const lab=el.querySelector('.mslab');
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -265,27 +289,12 @@ function makeMS(elId,arrName,stateKey){
   el._clear=()=>{optsBox.querySelectorAll('input:checked').forEach(c=>c.checked=false);lab.textContent='Все';};
 }
 document.addEventListener('click',()=>document.querySelectorAll('.ms').forEach(m=>m.classList.remove('open')));
-makeMS('msEdep','edeps','edeps');makeMS('msSub','subs','subs');makeMS('msStatus','stas','stas');
+makeMS('msEdep',6,'edeps');makeMS('msSub',7,'subs');makeMS('msStatus',8,'stas');
 
-const JUNK=new Set([...DATA.deps,...DATA.edeps,...DATA.stas]);
-function isName(s){if(!s)return false;if(JUNK.has(s))return false;if(/[<>\d]/.test(s))return false;if(s.indexOf(',')>=0)return false;const t=s.trim().split(/\s+/);if(t.length<2||t.length>4)return false;return t.every(w=>/^[А-ЯЁ][А-Яа-яЁё.\-]+$/.test(w)&&!/^[А-ЯЁ.\-]+$/.test(w));}
-const validIdx=new Set();DATA.people.forEach((p,i)=>{if(isName(p))validIdx.add(i);});
 const dl=document.getElementById('peopleList');
-DATA.people.map((p,i)=>[p,i]).filter(x=>validIdx.has(x[1])).map(x=>x[0]).sort((a,b)=>a.localeCompare(b,'ru')).forEach(p=>{const o=document.createElement('option');o.value=p;dl.appendChild(o);});
+[...scopePeople].map(i=>DATA.people[i]).sort((a,b)=>a.localeCompare(b,'ru')).forEach(p=>{const o=document.createElement('option');o.value=p;dl.appendChild(o);});
 const viewSel=document.getElementById('viewSel');
-{const o=document.createElement('option');o.value='-1';o.textContent='Вся компания (все департаменты)';viewSel.appendChild(o);}
-DATA.deps.map((d,i)=>[d,i]).sort((a,b)=>a[0].localeCompare(b[0],'ru')).forEach(x=>{const o=document.createElement('option');o.value=String(x[1]);o.textContent=x[0];viewSel.appendChild(o);});
 viewSel.onchange=function(){state.viewDep=parseInt(this.value);render();};
-// --- URL parameter: ?dept=<name|index>  &lock=1 (freeze view) ---
-const _params=new URLSearchParams(location.search);
-function resolveDep(q){if(q==null)return -1;q=(''+q).trim();if(q==='')return -1;
-  if(/^-?\d+$/.test(q)){const i=+q;return (i>=0&&i<DATA.deps.length)?i:-1;}
-  let i=DATA.deps.findIndex(d=>d.toLowerCase()===q.toLowerCase());
-  if(i<0)i=DATA.deps.findIndex(d=>d.toLowerCase().indexOf(q.toLowerCase())>=0);
-  return i;}
-const _dv=resolveDep(_params.get('dept')||_params.get('dep')||_params.get('view'));
-if(_dv>=0){state.viewDep=_dv;viewSel.value=String(_dv);}
-if(_params.get('lock')==='1'&&_dv>=0){viewSel.disabled=true;viewSel.title='Зафиксировано ссылкой';viewSel.style.opacity=.7;viewSel.style.cursor='not-allowed';}
 
 document.getElementById('dFrom').value=isoDate(dayToDate(minDay));
 document.getElementById('dTo').value=isoDate(dayToDate(maxDay));
@@ -473,7 +482,6 @@ function render(){
   const bc=head.querySelector('.binctrl');
   if(bc)bc.insertBefore(seg,bc.firstChild);else head.appendChild(seg);
 });
-document.getElementById('dqnote').innerHTML='Источник: <b>Книга2.xlsx</b> (лист «Tasks for 02-06»), всего '+R.length.toLocaleString('ru')+' задач за период '+DATA.base+' — '+isoDate(dayToDate(maxDay))+'. Исходные статусы и департаменты содержали выгрузочный «шум»; они нормализованы к реальным категориям, остальное отнесено к «Другое / не указано». Время цикла = завершение − создание.';
 render();
 </script>
 </body>
